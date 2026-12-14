@@ -1130,6 +1130,11 @@ small { font-size: 13px; }
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
             </button>
           </div>
+          <!-- Upload a photo entry point -->
+          <button onclick="showScreen('screen-s03')" style="margin-top:12px;background:rgba(255,255,255,0.12);border:1px dashed rgba(255,255,255,0.4);color:#fff;border-radius:50px;padding:10px 24px;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:8px;margin-left:auto;margin-right:auto;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21,15 16,10 5,21"/></svg>
+            Upload a photo or problem
+          </button>
         </div>
         <div style="padding:20px 20px 8px;">
           <div class="section-label">Subjects</div>
@@ -1227,6 +1232,9 @@ small { font-size: 13px; }
     <div class="chat-wrapper" id="voice-transcript" style="overflow-y:auto;flex:1;"></div>
     <div id="text-input-area" style="display:block;padding:12px 16px;background:rgba(255,255,255,0.05);border-top:1px solid rgba(255,255,255,0.1);">
       <div style="display:flex;gap:8px;">
+        <button onclick="showScreen('screen-s03')" title="Upload a photo" style="background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:rgba(255,255,255,0.8);width:44px;height:44px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21,15 16,10 5,21"/></svg>
+        </button>
         <input class="form-input" id="voice-text-input" type="text" placeholder="Type your question..." style="background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:#fff;flex:1;border-radius:50px;" onkeydown="if(event.key==='Enter')sendTextMessage()">
         <button onclick="sendTextMessage()" style="background:var(--primary);border:none;color:#fff;width:44px;height:44px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
@@ -4307,6 +4315,18 @@ const NARRATED_DEMO = [
       setTimeout(() => sendTextMessage(), 500);
     },
     narration: "Guru does not just give the answer. It teaches. It explains Roman numerals with examples — I equals 1, V equals 5, X equals 10 — and offers practice only if Priya asks for it. This is the core design principle: EkaGuru teaches rather than completes homework."
+  },
+  {
+    screen: 'screen-s03',
+    narration: "Now let us look at the photo upload flow. A student can photograph a textbook page, a printed worksheet, or a problem they are stuck on. They tap the camera icon on the home screen or inside any chat session. This opens the upload screen — camera, gallery, or file. EkaGuru analyses the image and suggests the subject and topic automatically."
+  },
+  {
+    screen: 'screen-s04',
+    narration: "After uploading, EkaGuru shows its best guess for the subject and topic — in this case, Kannada, Lesson 3, Vowels — with a confidence score. If the detection is wrong, the student can correct it before continuing. This correction is stored so the AI learns the student's context over time."
+  },
+  {
+    screen: 'screen-s05',
+    narration: "EkaGuru now explains the concept from the uploaded content. It breaks it down into simple examples, shows step-by-step hints, and checks if the student understood with a quick question. The student chooses whether to practice more or finish — there is no forced quiz."
   },
   {
     screen: 'screen-s06',
