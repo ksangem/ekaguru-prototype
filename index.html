@@ -2,7 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="EkaGuru">
 <title>EkaGuru — A Guru for Every Learner</title>
 <style>
 :root {
@@ -322,9 +325,29 @@ small { font-size: 13px; }
   #demo-banner { bottom: 0 !important; }
 }
 @media (max-width: 768px) {
-  #app-shell { width: 100%; height: 100vh; position: relative; overflow: hidden; }
+  /* Use dvh (dynamic viewport height) for iPhone Safari — avoids address bar overlap */
+  #app-shell {
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    position: relative;
+    overflow: hidden;
+  }
   .sidebar { display: none !important; }
   .main-with-sidebar { margin-left: 0 !important; }
+  /* iPhone safe area — bottom nav clears the home indicator */
+  .bottom-nav {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    height: calc(var(--nav-height, 64px) + env(safe-area-inset-bottom, 0px));
+  }
+  /* Status bar area at top (notch phones) */
+  .top-bar {
+    padding-top: max(12px, env(safe-area-inset-top, 12px));
+  }
+  /* Scroll content clears the taller bottom nav */
+  .scroll-content {
+    padding-bottom: calc(var(--nav-height, 64px) + env(safe-area-inset-bottom, 0px) + 16px) !important;
+  }
 }
 @media (max-width: 768px) {
   #auto-demo-btn, #stop-demo-btn, #demo-tooltip { display: none !important; }
