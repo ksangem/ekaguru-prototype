@@ -350,7 +350,14 @@ small { font-size: 13px; }
   }
 }
 @media (max-width: 768px) {
-  #auto-demo-btn, #stop-demo-btn, #demo-tooltip { display: none !important; }
+  /* Demo button visible on mobile — position above bottom nav */
+  #auto-demo-btn, #stop-demo-btn {
+    bottom: calc(var(--nav-height, 64px) + env(safe-area-inset-bottom, 0px) + 10px) !important;
+    right: 12px !important;
+    font-size: 12px !important;
+    padding: 7px 14px !important;
+  }
+  #demo-tooltip { display: none !important; }
 }
 @media print {
   #app-shell {
