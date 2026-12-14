@@ -4398,30 +4398,51 @@ function skipNarration() {
   if (window.speechSynthesis) window.speechSynthesis.cancel();
 }
 
+// Selected voice for demo narration (null = auto-pick)
+let _selectedVoiceName = null;
+
+function pickIndianVoice(voices) {
+  if (_selectedVoiceName) {
+    const picked = voices.find(v => v.name === _selectedVoiceName);
+    if (picked) return picked;
+  }
+  // Priority: Indian English → Indian Hindi (sounds familiar) → UK English → any English
+  return (
+    voices.find(v => v.name === 'Google हिन्दी') ||                          // Android Indian
+    voices.find(v => v.lang === 'en-IN') ||                                   // any en-IN
+    voices.find(v => v.name.includes('Heera')) ||                             // Microsoft Heera (India)
+    voices.find(v => v.name.includes('Ravi') && v.lang.startsWith('en')) ||  // Microsoft Ravi (India)
+    voices.find(v => v.name.includes('Neerja')) ||                            // some Android
+    voices.find(v => v.name === 'Google UK English Female') ||                // UK > US
+    voices.find(v => v.name === 'Google UK English Male') ||
+    voices.find(v => v.name.includes('Daniel') && v.lang === 'en-GB') ||     // macOS UK
+    voices.find(v => v.lang === 'en-GB') ||
+    voices.find(v => v.lang.startsWith('en'))
+  );
+}
+
 function speakNarration(text, onDone) {
   window.speechSynthesis.cancel();
   const utt = new SpeechSynthesisUtterance(text);
-  utt.rate = 0.88;
-  utt.pitch = 1.05;
+  utt.rate = 0.84;   // slightly slower — clearer for a demo
+  utt.pitch = 1.0;
   utt.volume = 1.0;
 
   const voices = window.speechSynthesis.getVoices();
   if (voices.length > 0) {
-    const preferred =
-      voices.find(v => v.name === 'Google UK English Female') ||
-      voices.find(v => v.name === 'Microsoft Zira - English (United States)') ||
-      voices.find(v => v.name.includes('Samantha')) ||
-      voices.find(v => v.name.includes('Karen')) ||
-      voices.find(v => v.lang === 'en-IN') ||
-      voices.find(v => v.lang.startsWith('en-') && v.name.toLowerCase().includes('female')) ||
-      voices.find(v => v.lang.startsWith('en'));
-    if (preferred) utt.voice = preferred;
+    const v = pickIndianVoice(voices);
+    if (v) utt.voice = v;
   }
 
   _demoCurrentUtt = utt;
   utt.onend = () => { _demoCurrentUtt = null; onDone(); };
   utt.onerror = () => { _demoCurrentUtt = null; onDone(); };
   window.speechSynthesis.speak(utt);
+}
+
+// List all available voices for the picker
+function getAvailableVoices() {
+  return window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
 }
 
 function runNarratedStep() {
@@ -4450,11 +4471,30 @@ function runNarratedStep() {
 
 function startAutoDemo(type) {
   if (!type) {
+    // Build voice options list from available voices
+    const voices = getAvailableVoices();
+    const autoVoice = pickIndianVoice(voices);
+    const voiceOpts = voices
+      .filter(v => v.lang.startsWith('en') || v.lang.startsWith('hi'))
+      .slice(0, 12)
+      .map(v => `<option value="${v.name}" ${v.name === (_selectedVoiceName || autoVoice?.name) ? 'selected' : ''}>${v.name} (${v.lang})</option>`)
+      .join('');
+
     showModal(`
-      <div style="text-align:center;padding:8px 0;">
-        <div style="font-size:36px;margin-bottom:12px;">&#127891;</div>
-        <div class="modal-title" style="margin-bottom:8px;">EkaGuru Investor Demo</div>
-        <p style="color:var(--text-secondary);font-size:14px;margin-bottom:20px;">A narrated walkthrough of the student experience.<br>Voice narration explains each screen as it appears.</p>
+      <div style="padding:4px 0;">
+        <div style="text-align:center;margin-bottom:16px;">
+          <div style="font-size:36px;margin-bottom:8px;">&#127891;</div>
+          <div class="modal-title" style="margin-bottom:4px;">EkaGuru Investor Demo</div>
+          <p style="color:var(--text-secondary);font-size:13px;">Narrated walkthrough — voice explains each screen</p>
+        </div>
+        ${voiceOpts ? `
+        <div style="margin-bottom:16px;">
+          <label style="font-size:12px;font-weight:600;color:var(--text-secondary);display:block;margin-bottom:6px;">NARRATOR VOICE</label>
+          <select id="voice-picker" onchange="_selectedVoiceName=this.value" style="width:100%;padding:10px 12px;border:2px solid #e5e7eb;border-radius:10px;font-size:13px;background:#fff;">
+            ${voiceOpts}
+          </select>
+          <div style="font-size:11px;color:var(--text-secondary);margin-top:4px;">Auto-selected: ${autoVoice ? autoVoice.name : 'browser default'}</div>
+        </div>` : ''}
         <button class="btn btn-primary btn-full" onclick="closeModal();startAutoDemo('student')" style="margin-bottom:10px;">&#9654; Start Narrated Demo</button>
         <button class="btn btn-secondary btn-full" onclick="closeModal();startAutoDemo('teacher')">&#128105;&#8205;&#127979; Teacher Flow</button>
       </div>
